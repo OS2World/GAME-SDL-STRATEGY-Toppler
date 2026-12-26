@@ -19,7 +19,7 @@
 #ifndef SOUNDSYS_H
 #define SOUNDSYS_H
 
-#include <SDL_mixer.h>
+#include "sdl3_mixer_compat.h"
 
 #include <vector>
 #include <string>

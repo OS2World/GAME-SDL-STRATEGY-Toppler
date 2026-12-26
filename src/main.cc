@@ -105,13 +105,13 @@ int main(int argc, char *argv[]) {
 
     SDL_InitSubSystem(SDL_INIT_VIDEO);
 
-    int mouse = SDL_ShowCursor(config.fullscreen() ? 0 : 1);
+    if (config.fullscreen()) SDL_HideCursor();
     tt_has_focus = true;
     atexit(QuitFunction);
     srand(time(0));
     startgame();
     printf(_("Thanks for playing!\n").c_str());
-    SDL_ShowCursor(mouse);
+    SDL_ShowCursor();
     SDL_Quit();
   }
 

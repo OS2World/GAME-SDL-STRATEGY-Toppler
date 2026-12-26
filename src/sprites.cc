@@ -25,7 +25,7 @@ spritecontainer::~spritecontainer(void) {
 void spritecontainer::freedata(void)
 {
   for (auto s : array)
-    SDL_FreeSurface(s);
+    SDL_DestroySurface(s);
 
   array.clear();
 }

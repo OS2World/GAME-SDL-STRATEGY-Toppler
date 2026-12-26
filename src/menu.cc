@@ -35,7 +35,7 @@
 #include "highscore.h"
 #include "menusys.h"
 
-#include <SDL_endian.h>
+#include <SDL3/SDL_endian.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -271,7 +271,7 @@ static std::string men_options_windowed(_menusystem *ms)
   if (ms) {
     config.fullscreen(!config.fullscreen());
     scr_reinit();
-    SDL_ShowCursor(config.fullscreen() ? 0 : 1);
+    if (config.fullscreen()) SDL_HideCursor(); else SDL_ShowCursor();
   }
 
   if (config.fullscreen())
@@ -966,16 +966,16 @@ void men_main() {
 
   ms = set_menu_system_timeproc(ms, 200, men_main_timer_proc);
 
-  ms = add_menu_option(ms, "", men_main_startgame_proc, SDLK_s, MOF_PASSKEYS);
+  ms = add_menu_option(ms, "", men_main_startgame_proc, SDLK_S, MOF_PASSKEYS);
   ms = add_menu_option(ms, "", NULL);
-  ms = add_menu_option(ms, "", men_main_highscore_proc, SDLK_h);
-  ms = add_menu_option(ms, "", men_options, SDLK_o);
-  ms = add_menu_option(ms, "", men_main_leveleditor_proc, SDLK_e);
+  ms = add_menu_option(ms, "", men_main_highscore_proc, SDLK_H);
+  ms = add_menu_option(ms, "", men_options, SDLK_O);
+  ms = add_menu_option(ms, "", men_main_leveleditor_proc, SDLK_E);
 #ifdef HUNT_THE_FISH
   ms = add_menu_option(ms, "", men_main_bonusgame_proc);
 #endif
   ms = add_menu_option(ms, "", NULL);
-  ms = add_menu_option(ms, _("Quit"), NULL, SDLK_q);
+  ms = add_menu_option(ms, _("Quit"), NULL, SDLK_Q);
 
   ms->wraparound = true;
 
@@ -994,7 +994,7 @@ bool men_game() {
   if (!ms) return 0;
 
   ms = add_menu_option(ms, "", men_game_return2game);
-  ms = add_menu_option(ms, "", men_options, SDLK_o);
+  ms = add_menu_option(ms, "", men_options, SDLK_O);
   ms = add_menu_option(ms, "", NULL);
   ms = add_menu_option(ms, "", men_game_leavegame);
 

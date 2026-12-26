@@ -127,7 +127,7 @@ class ttsounds *ttsounds::inst = 0;
 
 void ttsounds::opensound(void)
 {
-    if(SDL_InitSubSystem(SDL_INIT_AUDIO) != 0)
+    if(!SDL_InitSubSystem(SDL_INIT_AUDIO))
     {
         debugprintf(0, "Couldn't init the sound system, muting.\n");
         return;
@@ -176,7 +176,7 @@ void ttsounds::stopmusic(void)
     {
         Mix_FadeOutMusic(1000);
 
-        while (Mix_FadingMusic() != MIX_NO_FADING)
+        while (Mix_PlayingMusic())
             dcl_wait();
     }
 }

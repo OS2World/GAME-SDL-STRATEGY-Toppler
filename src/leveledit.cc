@@ -93,7 +93,7 @@ struct _ed_key {
    key_actions action;
    SDL_Keycode key;
    char   character = '\0';
-   Uint16 mod = 0; /* KMOD_NONE|KMOD_SHIFT|KMOD_CTRL|KMOD_ALT */
+   Uint16 mod = 0; /* SDL_KMOD_NONE|SDL_KMOD_SHIFT|SDL_KMOD_CTRL|SDL_KMOD_ALT */
 };
 
 #define TOWERPAGESIZE 5 /* pageup/pagedown moving */
@@ -118,7 +118,7 @@ const std::string _ed_key_actions[NUMEDITORACTIONS] = {
 const struct _ed_key _ed_keys[] = {
    {EDACT_QUIT,          SDLK_ESCAPE},
    {EDACT_SHOWKEYHELP,   SDLK_F1},
-   {EDACT_SHOWKEYHELP,   SDLK_h,     'h'},
+   {EDACT_SHOWKEYHELP,   SDLK_H,     'h'},
    {EDACT_MOVEUP,        SDLK_UP},
    {EDACT_MOVEDOWN,      SDLK_DOWN},
    {EDACT_MOVELEFT,      SDLK_LEFT},
@@ -127,20 +127,20 @@ const struct _ed_key _ed_keys[] = {
    {EDACT_MOVEPAGEDOWN,  SDLK_PAGEDOWN},
    {EDACT_GOTOSTART,     SDLK_HOME},
    {EDACT_GOTOEND,       SDLK_END},
-   {EDACT_ROT180,        SDLK_y,     'y'},
+   {EDACT_ROT180,        SDLK_Y,     'y'},
    {EDACT_INSROW,        SDLK_INSERT},
-   {EDACT_INSROW,        SDLK_f,     'f'},
+   {EDACT_INSROW,        SDLK_F,     'f'},
    {EDACT_DELROW,        SDLK_DELETE},
-   {EDACT_DELROW,        SDLK_g,     'g'},
+   {EDACT_DELROW,        SDLK_G,     'g'},
    {EDACT_CUTROW,        SDLK_MINUS, '-'},
    {EDACT_PASTEROW,      SDLK_PLUS,  '+'},
    {EDACT_PUTSPACE,      SDLK_SPACE, ' '},
-   {EDACT_PUTSTEP,       SDLK_w,     'w'},
-   {EDACT_PUTVANISHER,   SDLK_s,     's'},
-   {EDACT_PUTSLIDERLEFT, SDLK_x,     'x'},
-   {EDACT_PUTSLIDERRIGHT,SDLK_x,     'X', KMOD_SHIFT},
-   {EDACT_PUTDOOR,       SDLK_i,     'i'},
-   {EDACT_PUTGOAL,       SDLK_k,     'k'},
+   {EDACT_PUTSTEP,       SDLK_W,     'w'},
+   {EDACT_PUTVANISHER,   SDLK_S,     's'},
+   {EDACT_PUTSLIDERLEFT, SDLK_X,     'x'},
+   {EDACT_PUTSLIDERRIGHT,SDLK_X,     'X', SDL_KMOD_SHIFT},
+   {EDACT_PUTDOOR,       SDLK_I,     'i'},
+   {EDACT_PUTGOAL,       SDLK_K,     'k'},
    {EDACT_PUTROBOT1,     SDLK_1,     '1'},
    {EDACT_PUTROBOT2,     SDLK_2,     '2'},
    {EDACT_PUTROBOT3,     SDLK_3,     '3'},
@@ -149,21 +149,21 @@ const struct _ed_key _ed_keys[] = {
    {EDACT_PUTROBOT6,     SDLK_6,     '6'},
    {EDACT_PUTROBOT7,     SDLK_7,     '7'},
    {EDACT_TOGGLEROBOT,   SDLK_8,     '8'},
-   {EDACT_PUTLIFT,       SDLK_c,     'c'},
-   {EDACT_PUTLIFTMID,    SDLK_d,     'd'},
-   {EDACT_PUTLIFTTOP,    SDLK_e,     'e'},
-   {EDACT_PUTSTICK,      SDLK_q,     'q'},
-   {EDACT_PUTBOX,        SDLK_a,     'a'},
-   {EDACT_CHECKTOWER,    SDLK_z,     'z'},
-   {EDACT_LOADTOWER,     SDLK_l,     'l'},
-   {EDACT_SAVETOWER,     SDLK_o,     'o'},
-   {EDACT_TESTTOWER,     SDLK_p,     'p'},
-   {EDACT_SETTOWERCOLOR, SDLK_v,     'v'},
-   {EDACT_SETTIME,       SDLK_b,     'b'},
-   {EDACT_INCTIME,       SDLK_n,     'n'},
-   {EDACT_DECTIME,       SDLK_n,     'N', KMOD_SHIFT},
-   {EDACT_CREATEMISSION, SDLK_m,     'm'},
-   {EDACT_NAMETOWER,     SDLK_t,     't'},
+   {EDACT_PUTLIFT,       SDLK_C,     'c'},
+   {EDACT_PUTLIFTMID,    SDLK_D,     'd'},
+   {EDACT_PUTLIFTTOP,    SDLK_E,     'e'},
+   {EDACT_PUTSTICK,      SDLK_Q,     'q'},
+   {EDACT_PUTBOX,        SDLK_A,     'a'},
+   {EDACT_CHECKTOWER,    SDLK_Z,     'z'},
+   {EDACT_LOADTOWER,     SDLK_L,     'l'},
+   {EDACT_SAVETOWER,     SDLK_O,     'o'},
+   {EDACT_TESTTOWER,     SDLK_P,     'p'},
+   {EDACT_SETTOWERCOLOR, SDLK_V,     'v'},
+   {EDACT_SETTIME,       SDLK_B,     'b'},
+   {EDACT_INCTIME,       SDLK_N,     'n'},
+   {EDACT_DECTIME,       SDLK_N,     'N', SDL_KMOD_SHIFT},
+   {EDACT_CREATEMISSION, SDLK_M,     'm'},
+   {EDACT_NAMETOWER,     SDLK_T,     't'},
    {EDACT_REC_DEMO,      SDLK_F10},
    {EDACT_PLAY_DEMO,     SDLK_F11},
    {EDACT_ADJHEIGHT,     SDLK_F8}
@@ -270,9 +270,9 @@ static bool edit_towercolor(int row, int col) {
     case SDLK_5: case SDLK_6: case SDLK_7: case SDLK_8:
     case SDLK_9: newc[activecol] = (int) ((c - '0') * 256) / 10; break;
     case SDLK_PERIOD: for (tmp = 0; tmp < 3; tmp++) newc[tmp] = rand() % 256; break;
-    case SDLK_r: activecol = 0; break;
-    case SDLK_g: activecol = 1; break;
-    case SDLK_b: activecol = 2; break;
+    case SDLK_R: activecol = 0; break;
+    case SDLK_G: activecol = 1; break;
+    case SDLK_B: activecol = 2; break;
     case SDLK_ESCAPE: ende = true; oldpal = true; break;
     case SDLK_SPACE:
     case SDLK_RETURN: ende = true;
@@ -338,13 +338,13 @@ static void edit_checktower(int &row, int &col) {
 char *keymod2str(Uint16 kmod) {
     static char buf[256];
     buf[0] = '\0';
-    if (kmod != KMOD_NONE) {
-        if ((kmod & KMOD_LSHIFT) ||
-            (kmod & KMOD_RSHIFT)) snprintf(buf, 256, "shift+");
-        if ((kmod & KMOD_LCTRL) ||
-            (kmod & KMOD_RCTRL)) snprintf(&buf[strlen(buf)], 256-strlen(buf), "ctrl+");
-        if ((kmod & KMOD_LALT) ||
-            (kmod & KMOD_RALT)) snprintf(&buf[strlen(buf)], 256-strlen(buf), "alt+");
+    if (kmod != SDL_KMOD_NONE) {
+        if ((kmod & SDL_KMOD_LSHIFT) ||
+            (kmod & SDL_KMOD_RSHIFT)) snprintf(buf, 256, "shift+");
+        if ((kmod & SDL_KMOD_LCTRL) ||
+            (kmod & SDL_KMOD_RCTRL)) snprintf(&buf[strlen(buf)], 256-strlen(buf), "ctrl+");
+        if ((kmod & SDL_KMOD_LALT) ||
+            (kmod & SDL_KMOD_RALT)) snprintf(&buf[strlen(buf)], 256-strlen(buf), "alt+");
     }
     return buf;
 }
@@ -541,10 +541,10 @@ void le_edit()
 
     inp_char = key_chartyped();
     inp = key_sdlkey();
-    keymod = (SDL_GetModState() & ~(KMOD_NUM|KMOD_CAPS|KMOD_MODE));
-    if (keymod & KMOD_SHIFT) keymod |= KMOD_SHIFT;
-    if (keymod & KMOD_CTRL) keymod |= KMOD_CTRL;
-    if (keymod & KMOD_ALT) keymod |= KMOD_ALT;
+    keymod = (SDL_GetModState() & ~(SDL_KMOD_NUM|SDL_KMOD_CAPS|SDL_KMOD_MODE));
+    if (keymod & SDL_KMOD_SHIFT) keymod |= SDL_KMOD_SHIFT;
+    if (keymod & SDL_KMOD_CTRL) keymod |= SDL_KMOD_CTRL;
+    if (keymod & SDL_KMOD_ALT) keymod |= SDL_KMOD_ALT;
 
 
     int k, action = -1;

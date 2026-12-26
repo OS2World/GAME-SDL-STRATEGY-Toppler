@@ -19,7 +19,11 @@
 #ifndef ARCHI_H
 #define ARCHI_H
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include <vector>
 #include <string>
@@ -78,7 +82,7 @@ class archive {
                 Uint16 getword(void);
 
                 /* creates an RW operation type from this file */
-                SDL_RWops *rwOps(void);
+                SDL_IOStream *rwOps(void);
 
             private:
 

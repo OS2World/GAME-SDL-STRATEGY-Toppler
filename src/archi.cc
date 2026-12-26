@@ -121,8 +121,8 @@ Uint16 archive::file::getword(void)
     return w;
 }
 
-SDL_RWops * archive::file::rwOps(void) {
-    return SDL_RWFromMem(buffer.get(), fsize);
+SDL_IOStream * archive::file::rwOps(void) {
+    return SDL_IOFromMem(buffer.get(), fsize);
 }
 
 

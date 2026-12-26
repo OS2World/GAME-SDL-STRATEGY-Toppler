@@ -17,6 +17,8 @@
  */
 #define _USE_MATH_DEFINES
 #include "screen.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
 
 #include "archi.h"
 #include "sprites.h"
@@ -144,7 +146,7 @@ scr_savedisplaybmp(char *fname)
  */
 void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
-  int bpp = surface->format->BytesPerPixel;
+  int bpp = SDL_BYTESPERPIXEL(surface->format);
   /* Here p is the address to the pixel we want to set */
   Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
@@ -184,26 +186,26 @@ Uint16 scr_loadsprites(spritecontainer *spr, archive::file * fi, int num, int w,
   Uint32 pixel;
 
   for (int t = 0; t < num; t++) {
-    z = SDL_CreateRGBSurface(0, w, h, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    z = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_ARGB8888);
 
     if (sprite & !use_alpha)
-      SDL_SetColorKey(z, SDL_TRUE, SDL_MapRGB(z->format, 1, 1, 1));
+      SDL_SetSurfaceColorKey(z, true, SDL_MapSurfaceRGB(z, 1, 1, 1));
 
     for (int y = 0; y < h; y++)
       for (int x = 0; x < w; x++) {
         b = fi->getbyte();
-        pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
+        pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
         if (sprite) {
           a = fi->getbyte();
           if (use_alpha) {
-            pixel=SDL_MapRGBA(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2],a);
+            pixel=SDL_MapSurfaceRGBA(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2],a);
           } else {
             if (a<128)
-              pixel=SDL_MapRGB(z->format,1,1,1);
+              pixel=SDL_MapSurfaceRGB(z,1,1,1);
             else
             {
               if ((pal[b*3+2] == 1) && (pal[b*3+1] == 1) && (pal[b*3] == 1))
-                pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]+1);
+                pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]+1);
               else
                 /* ok, this is the case where we have a sprite and don't want
                  to use alpha blending, so we use normal sprites with key color
@@ -212,7 +214,7 @@ Uint16 scr_loadsprites(spritecontainer *spr, archive::file * fi, int num, int w,
                  key color. if the pixel is not supoosed to be transparent
                  we need to check if the pixel color is by accident the key color,
                  if so we alter is slightly */
-                pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
+                pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
             }
           }
         }
@@ -234,12 +236,12 @@ static Uint16 scr_gensprites(spritecontainer *spr, int num, int w, int h, bool s
   SDL_Surface *z;
 
   for (int t = 0; t < num; t++) {
-    z = SDL_CreateRGBSurface(0, w, h, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    z = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_ARGB8888);
 
     if (sprite & !use_alpha)
       /* SDL_RLEACCEL is not allowed here, because we need to edit the data later
        on for the new colors */
-      SDL_SetColorKey(z, SDL_TRUE, SDL_MapRGBA(z->format, 1, 1, 1, 0));
+      SDL_SetSurfaceColorKey(z, true, SDL_MapSurfaceRGBA(z, 1, 1, 1, 0));
 
     if (t == 0)
       erg = spr->save(z);
@@ -257,7 +259,7 @@ static void scr_regensprites(Uint8 *data, SDL_Surface * const target, int num, i
   Uint32 pixel;
 
   if (screenformat) {
-    z = SDL_CreateRGBSurface(0, w, h, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    z = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_ARGB8888);
   } else
     z = target;
 
@@ -265,18 +267,18 @@ static void scr_regensprites(Uint8 *data, SDL_Surface * const target, int num, i
     for (int y = 0; y < h; y++)
       for (int x = 0; x < w; x++) {
         b = data[datapos++];
-        pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
+        pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
         if (sprite) {
           a = data[datapos++];
           if (use_alpha) {
-            pixel=SDL_MapRGBA(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2],a);
+            pixel=SDL_MapSurfaceRGBA(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2],a);
           } else {
             if (a<128)
-              pixel=SDL_MapRGB(z->format,1,1,1);
+              pixel=SDL_MapSurfaceRGB(z,1,1,1);
             else
             {
               if (((pal[b*3+2] == 1) && (pal[b*3+1] == 1)) || (pal[b*3] == 1))
-                pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]+1);
+                pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]+1);
               else
                 /* ok, this is the case where we have a sprite and don't want
                  to use alpha blending, so we use normal sprites with key color
@@ -285,7 +287,7 @@ static void scr_regensprites(Uint8 *data, SDL_Surface * const target, int num, i
                  key color. if the pixel is not supoosed to be transparent
                  we need to check if the pixel color is by accident the key color,
                  if so we alter is slightly */
-                pixel=SDL_MapRGB(z->format,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
+                pixel=SDL_MapSurfaceRGB(z,pal[b*3 + 0],pal[b*3 + 1],pal[b*3 + 2]);
             }
           }
         }
@@ -299,7 +301,7 @@ static void scr_regensprites(Uint8 *data, SDL_Surface * const target, int num, i
     r.y = 0;
     SDL_BlitSurface(z, &r, target, &r);
 
-    SDL_FreeSurface(z);
+    SDL_DestroySurface(z);
   }
 }
 
@@ -633,7 +635,7 @@ static void doneWindow()
     SDL_DestroyTexture(sdlTexture);
     SDL_DestroyRenderer(sdlRenderer);
     SDL_DestroyWindow(sdlWindow);
-    SDL_FreeSurface(display);
+    SDL_DestroySurface(display);
   }
 }
 
@@ -648,10 +650,12 @@ static void setupDisplay(int width, int height)
   if (w > 1280) w = 1280;
   if (w < 640) w = SCREENWID;
 
-  SDL_RenderSetLogicalSize(sdlRenderer, w, SCREENHEI);
+  SDL_SetRenderLogicalPresentation(sdlRenderer, w, SCREENHEI, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
   sdlTexture = SDL_CreateTexture(sdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, w, SCREENHEI);
-  display = SDL_CreateRGBSurface(0, w, SCREENHEI, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+  // the display surface has no meaningful alpha: copy without blending
+  SDL_SetTextureBlendMode(sdlTexture, SDL_BLENDMODE_NONE);
+  display = SDL_CreateSurface(w, SCREENHEI, SDL_PIXELFORMAT_ARGB8888);
 
   currentScreenWidth = w;
   sts_init(starst + 9, NUM_STARS);
@@ -661,10 +665,13 @@ void scr_reinit() {
 
   doneWindow();
 
-  SDL_CreateWindowAndRenderer(SCREENWID, SCREENHEI, config.fullscreen() ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0, &sdlWindow, &sdlRenderer);
+  sdlWindow = CompatCreateWindow("Nebulus", SCREENWID, SCREENHEI, 0,
+                                 config.fullscreen() ? SDL_WINDOW_FULLSCREEN : 0);
+  sdlRenderer = CompatCreateRenderer(sdlWindow);
+  SDL_StartTextInput(sdlWindow);
   SDL_SetWindowMinimumSize(sdlWindow, 640, 480);
   SDL_SetWindowTitle(sdlWindow, "Nebulus");
-  SDL_SetWindowResizable(sdlWindow, SDL_TRUE);
+  SDL_SetWindowResizable(sdlWindow, true);
 
   int width; int height;
   SDL_GetWindowSize(sdlWindow, &width, &height);
@@ -676,7 +683,7 @@ void scr_resize_event(int width, int height)
 {
   if (display)
   {
-    SDL_FreeSurface(display);
+    SDL_DestroySurface(display);
     SDL_DestroyTexture(sdlTexture);
   }
 
@@ -701,11 +708,11 @@ static void cleardesk(long height) {
   else
     r.h = SCREENHEI;
   r.x = r.y = 0;
-  SDL_FillRect(display, &r, 0);
+  SDL_FillSurfaceRect(display, &r, 0);
 
 /* clear right side from top to water */
   r.x = (SCREENWID - SPR_SLICEWID) / 2 + SPR_SLICEWID;
-  SDL_FillRect(display, &r, 0);
+  SDL_FillSurfaceRect(display, &r, 0);
 
 /* clear middle row from top to battlement */
   int upend = (SCREENHEI / 2) - (lev_towerrows() * SPR_SLICEHEI - height + SPR_BATTLHEI);
@@ -713,7 +720,7 @@ static void cleardesk(long height) {
     r.x = (SCREENWID - SPR_SLICEWID) / 2;
     r.w = SPR_SLICEWID;
     r.h = upend;
-    SDL_FillRect(display, &r, 0);
+    SDL_FillSurfaceRect(display, &r, 0);
   }
 }
 
@@ -820,13 +827,13 @@ static void putwater(long height) {
             dy = dy * y / (SCREENHEI/2);
 
             if ((x+dx < 0) || (x+dx > SCREENWID) || (source_line+dy < 0))
-              memcpy(target, &buffer, display->format->BytesPerPixel);
+              memcpy(target, &buffer, SDL_BYTESPERPIXEL(display->format));
             else
               memcpy(target, (Uint8*)display->pixels +
-                     (x+dx) * display->format->BytesPerPixel +
-                     (source_line+dy) * display->pitch, display->format->BytesPerPixel);
+                     (x+dx) * SDL_BYTESPERPIXEL(display->format) +
+                     (source_line+dy) * display->pitch, SDL_BYTESPERPIXEL(display->format));
 
-            target += display->format->BytesPerPixel;
+            target += SDL_BYTESPERPIXEL(display->format);
           }
           scr_putbar(0, (SCREENHEI/2) + height + y, SCREENWID, 1, 0, 0, y, 128);
           source_line --;
@@ -960,9 +967,7 @@ void scr_putbar(int x, int y, int br, int h, Uint8 colr, Uint8 colg, Uint8 colb,
 
   if (alpha != 255) {
 
-    SDL_Surface *s = SDL_CreateRGBSurface(0, br, h, 32,
-                                          display->format->Rmask, display->format->Gmask,
-                                          display->format->Bmask, display->format->Amask);
+    SDL_Surface *s = SDL_CreateSurface(br, h, display->format);
 
     SDL_Rect r;
     r.w = br;
@@ -970,11 +975,11 @@ void scr_putbar(int x, int y, int br, int h, Uint8 colr, Uint8 colg, Uint8 colb,
     r.x = 0;
     r.y = 0;
 
-    SDL_FillRect(s, &r, SDL_MapRGBA(s->format, colr, colg, colb, alpha));
+    SDL_FillSurfaceRect(s, &r, SDL_MapSurfaceRGBA(s, colr, colg, colb, alpha));
 
     scr_blit(s, x, y);
 
-    SDL_FreeSurface(s);
+    SDL_DestroySurface(s);
 
   } else {
 
@@ -983,7 +988,7 @@ void scr_putbar(int x, int y, int br, int h, Uint8 colr, Uint8 colg, Uint8 colb,
     r.h = h;
     r.x = x;
     r.y = y;
-    SDL_FillRect(display, &r, SDL_MapRGBA(display->format, colr, colg, colb, 255));
+    SDL_FillSurfaceRect(display, &r, SDL_MapSurfaceRGBA(display, colr, colg, colb, 255));
   }
 }
 
@@ -1002,25 +1007,25 @@ void scr_swap(void) {
   {
       scr_darkenscreen();
       SDL_UpdateTexture(sdlTexture, NULL, display->pixels, display->pitch);
-      SDL_RenderCopy(sdlRenderer, sdlTexture, NULL, NULL);
+      SDL_RenderTexture(sdlRenderer, sdlTexture, NULL, NULL);
       SDL_RenderPresent(sdlRenderer);
       wait_for_focus();
   }
 
   SDL_UpdateTexture(sdlTexture, NULL, display->pixels, display->pitch);
-  SDL_RenderCopy(sdlRenderer, sdlTexture, NULL, NULL);
+  SDL_RenderTexture(sdlRenderer, sdlTexture, NULL, NULL);
   SDL_RenderPresent(sdlRenderer);
 }
 
 void scr_setclipping(int x, int y, int w, int h) {
-  if (x < 0) SDL_SetClipRect(display, NULL);
+  if (x < 0) SDL_SetSurfaceClipRect(display, NULL);
   else {
     SDL_Rect r;
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    SDL_SetClipRect(display, &r);
+    SDL_SetSurfaceClipRect(display, &r);
   }
 }
 
@@ -1140,11 +1145,11 @@ static void putcircleshadow(int a, int h, int rad)
       }
 
   // well no entry in the cache create one
-  auto sh = SDL_CreateRGBSurface(0, 2*TOWER_RADIUS, 2*rad+2*sw,32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+  auto sh = SDL_CreateSurface(2*TOWER_RADIUS, 2*rad+2*sw, SDL_PIXELFORMAT_ARGB8888);
   auto entry = std::make_tuple(a, rad, sh);
 
   // fill with transparenc
-  SDL_FillRect(sh, nullptr, SDL_MapRGBA(sh->format, 0, 0, 0, 0));
+  SDL_FillSurfaceRect(sh, nullptr, SDL_MapSurfaceRGBA(sh, 0, 0, 0, 0));
 
   // draw the shadow into the surface
   for (int y = -rad-sw; y < rad+sw; y++)
@@ -1184,8 +1189,8 @@ static void putcircleshadow(int a, int h, int rad)
               if (x > TOWER_RADIUS-32)
                   s = 1.0 - ((1.0-s) * (0.5 + (TOWER_RADIUS-x)/64.0));
 
-              Uint32 * target = (Uint32*)((Uint8*)sh->pixels + ((y+rad+sw)*sh->pitch) + ((x+TOWER_RADIUS) * sh->format->BytesPerPixel));
-              *target = SDL_MapRGBA(sh->format, 0, 0, 0, 255-(100+155*s));
+              Uint32 * target = (Uint32*)((Uint8*)sh->pixels + ((y+rad+sw)*sh->pitch) + ((x+TOWER_RADIUS) * SDL_BYTESPERPIXEL(sh->format)));
+              *target = SDL_MapSurfaceRGBA(sh, 0, 0, 0, 255-(100+155*s));
           }
       }
 
@@ -1270,11 +1275,11 @@ static void putcaseshadow(unsigned char w, long a, long h, bool drawlevelrobotsh
           }
 
       // well no entry in the cache create one
-      auto sh = SDL_CreateRGBSurface(0, 2*TOWER_RADIUS, SPR_SLICEHEI+2*sw,32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+      auto sh = SDL_CreateSurface(2*TOWER_RADIUS, SPR_SLICEHEI+2*sw, SDL_PIXELFORMAT_ARGB8888);
       auto entry = std::make_tuple(a, wi, sh);
 
       // fill with transparenc
-      SDL_FillRect(sh, nullptr, SDL_MapRGBA(sh->format, 0, 0, 0, 0));
+      SDL_FillSurfaceRect(sh, nullptr, SDL_MapSurfaceRGBA(sh, 0, 0, 0, 0));
 
       for (int y = -sw; y < SPR_SLICEHEI+sw; y++)
           for (int x = -TOWER_RADIUS; x < TOWER_RADIUS; x++)
@@ -1316,8 +1321,8 @@ static void putcaseshadow(unsigned char w, long a, long h, bool drawlevelrobotsh
                   if (x > TOWER_RADIUS-32)
                       s = 1.0 - ((1.0-s) * (0.5 + (TOWER_RADIUS-x)/64.0));
 
-                  Uint32 * target = (Uint32*)((Uint8*)sh->pixels + ((y+sw)*sh->pitch) + ((x+TOWER_RADIUS) * sh->format->BytesPerPixel));
-                  *target = SDL_MapRGBA(sh->format, 0, 0, 0, 255-(100+155*s));
+                  Uint32 * target = (Uint32*)((Uint8*)sh->pixels + ((y+sw)*sh->pitch) + ((x+TOWER_RADIUS) * SDL_BYTESPERPIXEL(sh->format)));
+                  *target = SDL_MapSurfaceRGBA(sh, 0, 0, 0, 255-(100+155*s));
               }
           }
 
@@ -1390,8 +1395,8 @@ static void drawdarkenedRobot(int nr, int x, int y, int depth)
     // overdraw that one with a different surface that is black
     // and translucent to darken it and finally blit
     // that object
-    auto obj2 = SDL_CreateRGBSurface(0, obj->w, obj->h, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
-    SDL_Surface *s = SDL_CreateRGBSurface(0, obj->w, obj->h, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+    auto obj2 = SDL_CreateSurface(obj->w, obj->h, SDL_PIXELFORMAT_ARGB8888);
+    SDL_Surface *s = SDL_CreateSurface(obj->w, obj->h, SDL_PIXELFORMAT_ARGB8888);
 
     SDL_SetSurfaceBlendMode(obj, SDL_BLENDMODE_NONE);
     SDL_BlitSurface(obj, nullptr, obj2, nullptr);
@@ -1404,7 +1409,7 @@ static void drawdarkenedRobot(int nr, int x, int y, int depth)
     r.x = 0;
     r.y = 0;
 
-    SDL_FillRect(s, &r, SDL_MapRGBA(s->format, 255-depth, 255-depth, 255-depth, depth));
+    SDL_FillSurfaceRect(s, &r, SDL_MapSurfaceRGBA(s, 255-depth, 255-depth, 255-depth, depth));
 
     SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_MOD);
 
@@ -1415,8 +1420,8 @@ static void drawdarkenedRobot(int nr, int x, int y, int depth)
 
     SDL_BlitSurface(obj2, nullptr, display, &r);
 
-    SDL_FreeSurface(s);
-    SDL_FreeSurface(obj2);
+    SDL_DestroySurface(s);
+    SDL_DestroySurface(obj2);
 }
 
 static void putcase_editor(unsigned char w, long x, long h, int state, int depth) {
@@ -2239,4 +2244,9 @@ void scr_draw_fish(long vert, long x, long number) {
 
 void scr_draw_torpedo(long vert, long x) {
   scr_blit(objectsprites.data(torb), x, vert);
+}
+
+void scr_convert_event(SDL_Event *e)
+{
+  if (sdlRenderer) SDL_ConvertEventToRenderCoordinates(sdlRenderer, e);
 }

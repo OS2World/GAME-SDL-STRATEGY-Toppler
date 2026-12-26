@@ -21,7 +21,7 @@
 
 #include "decl.h"
 
-#include <SDL_keyboard.h>
+#include <SDL3/SDL.h>
 
 #include <string>
 #include <vector>

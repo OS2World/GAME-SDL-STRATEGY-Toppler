@@ -22,7 +22,11 @@
 #include "archi.h"
 #include "sprites.h"
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include <string>
 
@@ -45,6 +49,7 @@ void scr_setclipping(int x = -1, int y = -1, int w = -1, int h = -1);
 void scr_init(void);
 
 /* call this when changing from windowed to fullscreen */
+void scr_convert_event(SDL_Event *e);
 void scr_reinit(void);
 
 /* call this when the sprites need to be reloaded */

@@ -21,8 +21,8 @@
 
 #include "decl.h"
 
-#include <SDL_types.h>
-#include <SDL_keyboard.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL.h>
 
 typedef enum {
   no_key       =  0x0000,

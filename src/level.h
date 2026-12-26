@@ -19,7 +19,7 @@
 #ifndef LEVEL_H
 #define LEVEL_H
 
-#include <SDL_types.h>
+#include <SDL3/SDL.h>
 
 #include <string>
 #include <vector>

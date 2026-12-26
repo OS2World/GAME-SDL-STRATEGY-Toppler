@@ -21,7 +21,11 @@
 #include "decl.h"
 #include "screen.h"
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 static ttkey keydown, keytyped;
 static char chartyped;
@@ -49,14 +53,14 @@ struct _ttkeyconv {
    {fire_key, SDLK_SPACE},
    {fire_key, SDLK_RETURN},
    {break_key, SDLK_ESCAPE},
-   {pause_key, SDLK_p},
+   {pause_key, SDLK_P},
    {up_key, SDLK_UP},
    {down_key, SDLK_DOWN},
    {left_key, SDLK_LEFT},
    {right_key, SDLK_RIGHT},
    {fire_key, SDLK_SPACE},
    {break_key, SDLK_ESCAPE},
-   {pause_key, SDLK_p},
+   {pause_key, SDLK_P},
 };
 
 void key_redefine(ttkey code, SDL_Keycode key) {
@@ -70,18 +74,22 @@ void key_redefine(ttkey code, SDL_Keycode key) {
 }
 
 void key_init(void) {
-  SDL_EventState(SDL_MOUSEBUTTONDOWN, SDL_IGNORE);
-  SDL_EventState(SDL_SYSWMEVENT, SDL_IGNORE);
+  SDL_SetEventEnabled(SDL_EVENT_MOUSE_BUTTON_DOWN, false);
 
   if (joy_inited == 0) {
-    if (SDL_Init(SDL_INIT_JOYSTICK) < 0) {
+    if (!SDL_Init(SDL_INIT_JOYSTICK)) {
       joy_inited = 2;
     } else {
-      joy = SDL_JoystickOpen(0);
+      {
+        int count = 0;
+        SDL_JoystickID *ids = SDL_GetJoysticks(&count);
+        joy = (ids && count) ? SDL_OpenJoystick(ids[0]) : NULL;
+        SDL_free(ids);
+      }
       if (!joy) {
         joy_inited = 2;
       } else {
-        SDL_JoystickEventState(SDL_ENABLE);
+        SDL_SetJoystickEventsEnabled(true);
         printf("Joystick enabled\n");
         joy_inited = 1;
       }
@@ -99,28 +107,24 @@ static void handleEvents(void) {
   SDL_Event e;
 
   while (SDL_PollEvent(&e)) {
+    scr_convert_event(&e);
 
     switch (e.type) {
-    case SDL_WINDOWEVENT:
-       switch (e.window.event)
-       {
-           case SDL_WINDOWEVENT_FOCUS_LOST:
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
                tt_has_focus = false;
                break;
-           case SDL_WINDOWEVENT_FOCUS_GAINED:
+           case SDL_EVENT_WINDOW_FOCUS_GAINED:
                tt_has_focus = true;
                break;
-           case SDL_WINDOWEVENT_RESIZED:
+           case SDL_EVENT_WINDOW_RESIZED:
                scr_resize_event(e.window.data1, e.window.data2);
                break;
-       }
-       break;
-    case SDL_MOUSEMOTION:
+    case SDL_EVENT_MOUSE_MOTION:
       mouse_x = e.motion.x;
       mouse_y = e.motion.y;
       mouse_moved = true;
       break;
-    case SDL_JOYAXISMOTION:
+    case SDL_EVENT_JOYSTICK_AXIS_MOTION:
       if (e.jaxis.axis == 0) {
         if (e.jaxis.value < -JOYSTICK_DEADZONE) {
           keydown = (ttkey) (keydown | left_key);
@@ -141,45 +145,45 @@ static void handleEvents(void) {
       }
       keytyped = keydown;
       break;
-    case SDL_JOYBUTTONDOWN:
+    case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
       keydown = (ttkey)(keydown | fire_key);
       keytyped = keydown;
       break;
-    case SDL_JOYBUTTONUP:
+    case SDL_EVENT_JOYSTICK_BUTTON_UP:
       keydown = (ttkey)(keydown & ~fire_key);
       keytyped = keydown;
       break;
-    case SDL_MOUSEBUTTONDOWN:
-    case SDL_MOUSEBUTTONUP:
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
       mouse_x = e.button.x;
       mouse_y = e.button.y;
       mouse_button = e.button.button;
       break;
-    case SDL_QUIT:
+    case SDL_EVENT_QUIT:
       fprintf(stderr, _("Wheee!!\n").c_str());
       exit(0);
       break;
 
-    case SDL_TEXTINPUT:
+    case SDL_EVENT_TEXT_INPUT:
       if ((e.text.text[0] & 0x80) == 0)
           chartyped = e.text.text[0] & 0x7f;
       else
           chartyped = 0;
       break;
 
-    case SDL_KEYDOWN:
-    case SDL_KEYUP:
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
 
       ttkey key = no_key;
       for (int tmpk = 0; tmpk < SIZE(ttkeyconv); tmpk++)
-        if (ttkeyconv[tmpk].key == e.key.keysym.sym) {
+        if (ttkeyconv[tmpk].key == e.key.key) {
           key = ttkeyconv[tmpk].outval;
           break;
         }
 
-      if (e.key.state == SDL_PRESSED) {
+      if (e.key.down) {
 
-        sdlkeytyped = e.key.keysym.sym;
+        sdlkeytyped = e.key.key;
 
         keydown = (ttkey)(keydown | key);
         keytyped = (ttkey)(keytyped | key);
@@ -193,7 +197,7 @@ static void handleEvents(void) {
 }
 
 void key_done(void) {
-  SDL_JoystickClose(joy);
+  SDL_CloseJoystick(joy);
 }
 
 Uint16 key_keystat(void) {

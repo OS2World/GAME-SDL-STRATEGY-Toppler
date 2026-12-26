@@ -1,0 +1,30 @@
+# Makefile.os2 -- Tower Toppler for ArcaOS/OS2 with SDL3 (toppler.dat is shipped prebuilt)
+SHELL    = sh
+CXX      = g++
+CC       = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+VERSION  = 1.3
+INCS     = -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include
+CXXFLAGS = -Wall -Wextra -O2 -std=gnu++17 -mstackrealign $(INCS) \
+           -DVERSION=\"$(VERSION)\" -DTOP_DATADIR=\".\" -DHISCOREDIR=\".\" -DLOCALEDIR=\"./locale\"
+LDFLAGS  = -Zomf -Zhigh-mem -Zmap
+LIBS     = $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lintl -lz
+
+OBJS = $(patsubst %.cc,%.obj,$(wildcard src/*.cc)) src/sdl3_mixer_compat.obj
+
+all: toppler.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
+
+toppler.exe: $(OBJS) src/toppler.def
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) src/toppler.def
+
+%.obj: %.cc
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+src/sdl3_mixer_compat.obj: src/sdl3_mixer_compat.c src/sdl3_mixer_compat.h
+	$(CC) -O2 -Wall -mstackrealign $(INCS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) toppler.exe toppler.map
