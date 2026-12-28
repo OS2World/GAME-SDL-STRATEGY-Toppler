@@ -150,6 +150,7 @@ void scr_draw_torpedo(long vert, long x);
 Uint8 scr_numrobots(void);
 
 // the window has been resized to the given dimensions
+void scr_toggle_fullscreen(void);
 void scr_resize_event(int width, int height);
 
 #endif

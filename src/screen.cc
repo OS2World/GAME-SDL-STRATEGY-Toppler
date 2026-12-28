@@ -679,6 +679,14 @@ void scr_reinit() {
   setupDisplay(width, height);
 }
 
+void scr_toggle_fullscreen(void)
+{
+  bool full = !(SDL_GetWindowFlags(sdlWindow) & SDL_WINDOW_FULLSCREEN);
+
+  SDL_SetWindowFullscreen(sdlWindow, full);
+  config.fullscreen(full);
+}
+
 void scr_resize_event(int width, int height)
 {
   if (display)

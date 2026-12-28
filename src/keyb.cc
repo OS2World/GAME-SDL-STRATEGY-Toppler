@@ -109,6 +109,14 @@ static void handleEvents(void) {
   while (SDL_PollEvent(&e)) {
     scr_convert_event(&e);
 
+    /* Alt+Enter toggles full screen */
+    if (e.type == SDL_EVENT_KEY_DOWN && (e.key.mod & SDL_KMOD_ALT) &&
+        (e.key.key == SDLK_RETURN || e.key.key == SDLK_KP_ENTER)) {
+      if (!e.key.repeat)
+        scr_toggle_fullscreen();
+      continue;
+    }
+
     switch (e.type) {
     case SDL_EVENT_WINDOW_FOCUS_LOST:
                tt_has_focus = false;
